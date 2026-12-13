@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G1713 Compass Alembic</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b2a;color:white;
+ font-family:Arial;text-align:center
+}
+h1{color:#ffd36b;font-size:25px}
+#hud{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:7px;
+ padding:8px
+}
+.stat{
+ background:#293d54;padding:10px;border-radius:9px;
+ min-width:85px;font-size:13px
+}
+.stat b{display:block;color:#ffd36b;font-size:18px}
+canvas{
+ width:95%;max-width:850px;height:auto;
+ background:#17394c;border:3px solid #d6a84c;
+ border-radius:12px;touch-action:manipulation
+}
+button{
+ padding:12px 17px;margin:5px;border:0;
+ border-radius:9px;background:#f4c65b;
+ color:#172333;font-weight:bold;font-size:15px
+}
+#message{min-height:35px;color:#ffe18c;padding:8px}
+#summary{
+ display:none;background:#263d50;
+ border:2px solid #e6bd5c;border-radius:14px;
+ max-width:450px;margin:12px auto;padding:18px
+}
+#summary h2{color:#ffe18c}
+.result{
+ display:flex;justify-content:space-between;
+ padding:9px;border-bottom:1px solid #52677a
+}
+</style>
+</head>
+<body>
+
+<h1>⚗ COMPASS ALEMBIC</h1>
+
+<div id="hud">
+ <div class="stat">LEVEL<b id="level">1</b></div>
+ <div class="stat">SCORE<b id="score">0</b></div>
+ <div class="stat">TIME<b id="timer">90</b></div>
+ <div class="stat">HEAT<b id="heat">0%</b></div>
+ <div class="stat">COMBO<b id="combo">0</b></div>
+ <div class="stat">ELIXIRS<b id="elixirs">0</b></div>
+</div>
+
+<canvas id="game" width="850" height="480"></canvas>
+
+<div id="message">Align the compass needle with the target!</div>
+
+<div id="controls">
+ <button onclick="rotate(-1)">◀ LEFT</button>
+ <button onclick="process()">⚗ PROCESS</button>
+ <button onclick="rotate(1)">RIGHT ▶</button>
+ <br>
+ <button onclick="restart()">↻ RESTART LEVEL</button>
+ <button onclick="nextLevel()">NEXT LEVEL ➜</button>
+</div>
+
+<div id="summary">
+ <h2 id="summaryTitle">LEVEL 1 COMPLETED!</h2>
+ <div class="result"><span>Level</span><b id="rLevel"></b></div>
+ <div class="result"><span>Score</span><b id="rScore"></b></div>
+ <div class="result"><span>Time Taken</span><b id="rTime"></b></div>
+ <div class="result"><span>Elixirs</span><b id="rElixirs"></b></div>
+ <div class="result"><span>Best Combo</span><b id="rCombo"></b></div>
+ <h3 id="resultMessage">Successfully Completed!</h3>
+ <button onclick="nextLevel()" id="nextBtn">NEXT LEVEL ➜</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const configs=[
+ {time:90,count:4,heat:20,speed:0,name:"Calm Sea"},
+ {time:100,count:5,heat:22,speed:1.2,name:"Declination Storm"},
+ {time:110,count:6,heat:24,speed:1.7,name:"Multi Node"},
+ {time:120,count:7,heat:27,speed:2.2,name:"Hot Alembic"},
+ {time:140,count:9,heat:30,speed:2.8,name:"Final Challenge"}
+];
+
+let level=0,score=0,timer=90,heat=0,combo=0;
+let bestCombo=0,completed=0,needle=0,target=0;
+let nodes=[],storms=[];
+let state="playing",startTime=0,timeTaken=0;
+let lastFrame=performance.now(),elapsed=0;
+let levelScore=0;
+
+const cx=425,cy=225;
+
+function setup(){
+ const c=configs[level];
+
+ timer=c.time;
+ heat=0;
+ combo=0;
+ bestCombo=0;
+ completed=0;
+ needle=0;
+ target=Math.floor(Math.random()*8)*45;
+ state="playing";
+ elapsed=0;
+ startTime=performance.now();
+ levelScore=score;
+
+ nodes=Array.from({length:c.count},()=>({
+   done:false
+ }));
+
+ storms=Array.from({length:level+1},(_,i)=>({
+   angle:Math.random()*360,
+   speed:c.speed*(i%2? -1:1),
+   radius:145+i*25
+ }));
+
+ document.getElementById("summary").style.display="none";
+ document.getElementById("controls").style.display="block";
+ document.getElementById("message").textContent=
+ "Level "+(level+1)+": "+c.name+" - Find the correct direction!";
+ updateHUD();
+ draw();
+}
+
+function updateHUD(){
+ document.getElementById("level").textContent=level+1;
+ document.getElementById("score").textContent=score;
+ document.getElementById("timer").textContent=Math.ceil(timer);
+ document.getElementById("heat").textContent=Math.round(heat)+"%";
+ document.getElementById("combo").textContent=combo;
+ document.getElementById("elixirs").textContent=completed;
+}
+
+function rotate(d){
+ if(state!=="playing")return;
+ needle=(needle+d*45+360)%360;
+ draw();
+}
+
+function process(){
+ if(state!=="playing")return;
+
+ let diff=Math.abs(needle-target);
+ diff=Math.min(diff,360-diff);
+
+ if(diff<=12){
+   completed++;
+   combo++;
+   bestCombo=Math.max(bestCombo,combo);
+   score+=100+combo*25;
+   heat=Math.max(0,heat-15);
+   timer=Math.min(timer+5,configs[level].time+30);
+
+   document.getElementById("message").textContent=
+   "✓ PURE ELIXIR! Combo x"+combo;
+
+   if(completed===nodes.length){
+     finishLevel();
+     return;
+   }
+
+   target=Math.floor(Math.random()*8)*45;
+   needle=target;
+ }else{
+   combo=0;
+   heat+=configs[level].heat;
+
+   document.getElementById("message").textContent=
+   "Wrong direction! Try again.";
+ }
+
+ if(heat>=100){
+   heat=100;
+   gameOver("Flask overheated!");
+ }
+
+ updateHUD();
+ draw();
+}
+
+function finishLevel(){
+ state="won";
+ timeTaken=Math.floor((performance.now()-startTime)/1000);
+
+ document.getElementById("summaryTitle").textContent=
+ "LEVEL "+(level+1)+" COMPLETED!";
+
+ document.getElementById("rLevel").textContent=
+ (level+1)+" / 5";
+
+ document.getElementById("rScore").textContent=
+ score-levelScore;
+
+ document.getElementById("rTime").textContent=
+ timeTaken+" Seconds";
+
+ document.getElementById("rElixirs").textContent=
+ completed+" / "+nodes.length;
+
+ document.getElementById("rCombo").textContent=
+ bestCombo;
+
+ document.getElementById("resultMessage").textContent=
+ level===4?"🏆 ALL 5 LEVELS COMPLETED!":"✓ Successfully Completed!";
+
+ document.getElementById("nextBtn").textContent=
+ level===4?"FINISH GAME 🏆":"NEXT LEVEL ➜";
+
+ document.getElementById("summary").style.display="block";
+ document.getElementById("controls").style.display="none";
+ document.getElementById("message").textContent=
+ "Level "+(level+1)+" Successfully Completed!";
+ draw();
+}
+
+function gameOver(reason){
+ state="lost";
+ document.getElementById("message").textContent=
+ "GAME OVER - "+reason;
+ draw();
+}
+
+function nextLevel(){
+ if(state!=="won")return;
+
+ if(level===4){
+   state="finished";
+   document.getElementById("summary").style.display="none";
+   document.getElementById("message").textContent=
+   "🏆 CONGRATULATIONS! ALL FIVE LEVELS FINISHED! TOTAL SCORE: "+score;
+   draw();
+   return;
+ }
+
+ level++;
+ setup();
+}
+
+function restart(){
+ if(state==="finished")level=0;
+ setup();
+}
+
+function background(){
+ ctx.fillStyle="#17394c";
+ ctx.fillRect(0,0,850,480);
+
+ ctx.strokeStyle="rgba(180,210,210,.16)";
+ ctx.lineWidth=1;
+
+ for(let x=20;x<850;x+=40){
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,480);ctx.stroke();
+ }
+ for(let y=20;y<480;y+=40){
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(850,y);ctx.stroke();
+ }
+
+ ctx.fillStyle="#e8d49a";
+ ctx.font="bold 15px Arial";
+ ctx.fillText("CARTOGRAPHER SEA CHART",20,30);
+
+ ctx.fillStyle="#8bbbc8";
+ ctx.font="13px Arial";
+ ctx.fillText(configs[level].name,20,55);
+}
+
+function compass(){
+ ctx.save();
+ ctx.translate(cx,cy);
+
+ ctx.beginPath();
+ ctx.arc(0,0,115,0,Math.PI*2);
+ ctx.fillStyle="#26394c";
+ ctx.fill();
+ ctx.lineWidth=9;
+ ctx.strokeStyle="#d7a74c";
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(0,0,94,0,Math.PI*2);
+ ctx.fillStyle="#d8c99d";
+ ctx.fill();
+
+ for(let i=0;i<8;i++){
+  let a=i*Math.PI/4;
+  ctx.save();
+  ctx.rotate(a);
+  ctx.fillStyle="#25384b";
+  ctx.font="bold 14px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(["N","NE","E","SE","S","SW","W","NW"][i],0,-75);
+  ctx.restore();
+ }
+
+ // Green target
+ ctx.save();
+ ctx.rotate(target*Math.PI/180);
+ ctx.strokeStyle="#21a568";
+ ctx.lineWidth=8;
+ ctx.beginPath();
+ ctx.moveTo(0,0);
+ ctx.lineTo(0,-83);
+ ctx.stroke();
+ ctx.restore();
+
+ // Red needle
+ ctx.save();
+ ctx.rotate(needle*Math.PI/180);
+ ctx.beginPath();
+ ctx.moveTo(0,-82);
+ ctx.lineTo(-12,15);
+ ctx.lineTo(0,7);
+ ctx.lineTo(12,15);
+ ctx.closePath();
+ ctx.fillStyle="#e74c4c";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(0,82);
+ ctx.lineTo(-12,-15);
+ ctx.lineTo(0,-7);
+ ctx.lineTo(12,-15);
+ ctx.closePath();
+ ctx.fillStyle="#fff";
+ ctx.fill();
+ ctx.restore();
+
+ ctx.beginPath();
+ ctx.arc(0,0,9,0,Math.PI*2);
+ ctx.fillStyle="#e8b64d";
+ ctx.fill();
+ ctx.restore();
+}
+
+function drawStorms(){
+ storms.forEach(s=>{
+  let a=s.angle*Math.PI/180;
+  let x=cx+Math.cos(a)*s.radius;
+  let y=cy+Math.sin(a)*s.radius;
+
+  ctx.beginPath();
+  ctx.arc(x,y,19,0,Math.PI*2);
+  ctx.fillStyle="#697fc1";
+  ctx.fill();
+  ctx.strokeStyle="#b4c5ff";
+  ctx.lineWidth=3;
+  ctx.stroke();
+ });
+}
+
+function drawNodes(){
+ let gap=680/Math.max(1,nodes.length-1);
+
+ nodes.forEach((n,i)=>{
+  let x=85+i*gap;
+  ctx.beginPath();
+  ctx.arc(x,410,17,0,Math.PI*2);
+  ctx.fillStyle=i<completed?"#37d68a":"#b58b48";
+  ctx.fill();
+
+  ctx.fillStyle="white";
+  ctx.textAlign="center";
+  ctx.font="bold 14px Arial";
+  ctx.fillText(i<completed?"✓":"⚗",x,415);
+ });
+}
+
+function sideInfo(){
+ ctx.textAlign="left";
+ ctx.fillStyle="white";
+ ctx.font="bold 16px Arial";
+ ctx.fillText("ALEMBIC CONTROL",635,85);
+
+ ctx.font="15px Arial";
+ ctx.fillText("Target: "+["N","NE","E","SE","S","SW","W","NW"][Math.round(target/45)%8],635,125);
+ ctx.fillText("Needle: "+Math.round(needle)+"°",635,160);
+ ctx.fillText("Clean pass: +5 sec",635,255);
+ ctx.fillText("Wrong pass: Heat",635,285);
+ ctx.fillText("Combo: Extra score",635,315);
+
+ ctx.fillText("FLASK HEAT",635,195);
+ ctx.fillStyle="#555";
+ ctx.fillRect(635,210,160,15);
+ ctx.fillStyle=heat>70?"#f04b4b":"#e9bd4d";
+ ctx.fillRect(635,210,160*heat/100,15);
+}
+
+function draw(){
+ background();
+ drawStorms();
+ compass();
+ drawNodes();
+ sideInfo();
+
+ if(state==="lost"||state==="finished"){
+  ctx.fillStyle="rgba(0,0,0,.75)";
+  ctx.fillRect(0,0,850,480);
+  ctx.textAlign="center";
+  ctx.fillStyle=state==="lost"?"#ff7777":"#ffdc75";
+  ctx.font="bold 36px Arial";
+  ctx.fillText(state==="lost"?"GAME OVER":"GAME COMPLETED!",425,220);
+  ctx.fillStyle="white";
+  ctx.font="22px Arial";
+  ctx.fillText("Total Score: "+score,425,270);
+ }
+}
+
+function update(dt){
+ if(state!=="playing")return;
+
+ elapsed+=dt;
+
+ if(elapsed>=1){
+  timer--;
+  elapsed=0;
+  if(timer<=0){
+   timer=0;
+   gameOver("Time is over!");
+  }
+ }
+
+ storms.forEach(s=>{
+  s.angle=(s.angle+s.speed*35*dt+360)%360;
+ });
+
+ heat=Math.max(0,heat-dt*1.5);
+ updateHUD();
+}
+
+function loop(now){
+ let dt=Math.min((now-lastFrame)/1000,.05);
+ lastFrame=now;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
+  e.preventDefault();rotate(-1);
+ }
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
+  e.preventDefault();rotate(1);
+ }
+ if(e.code==="Space"){
+  e.preventDefault();process();
+ }
+ if(e.key.toLowerCase()==="r")restart();
+});
+
+canvas.addEventListener("click",e=>{
+ if(state!=="playing")return;
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*850/rect.width;
+ rotate(x<cx?-1:1);
+});
+
+setup();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
