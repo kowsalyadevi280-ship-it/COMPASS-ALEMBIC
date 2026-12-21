@@ -5,65 +5,7 @@
   
 
 
- ctx.lineTo(0,-7);
- ctx.lineTo(12,-15);
- ctx.closePath();
- ctx.fillStyle="#fff";
- ctx.fill();
- ctx.restore();
-
- ctx.beginPath();
- ctx.arc(0,0,9,0,Math.PI*2);
- ctx.fillStyle="#e8b64d";
- ctx.fill();
- ctx.restore();
-}
-
-function drawStorms(){
- storms.forEach(s=>{
-  let a=s.angle*Math.PI/180;
-  let x=cx+Math.cos(a)*s.radius;
-  let y=cy+Math.sin(a)*s.radius;
-
-  ctx.beginPath();
-  ctx.arc(x,y,19,0,Math.PI*2);
-  ctx.fillStyle="#697fc1";
-  ctx.fill();
-  ctx.strokeStyle="#b4c5ff";
-  ctx.lineWidth=3;
-  ctx.stroke();
- });
-}
-
-function drawNodes(){
- let gap=680/Math.max(1,nodes.length-1);
-
- nodes.forEach((n,i)=>{
-  let x=85+i*gap;
-  ctx.beginPath();
-  ctx.arc(x,410,17,0,Math.PI*2);
-  ctx.fillStyle=i<completed?"#37d68a":"#b58b48";
-  ctx.fill();
-
-  ctx.fillStyle="white";
-  ctx.textAlign="center";
-  ctx.font="bold 14px Arial";
-  ctx.fillText(i<completed?"✓":"⚗",x,415);
- });
-}
-
-function sideInfo(){
- ctx.textAlign="left";
- ctx.fillStyle="white";
- ctx.font="bold 16px Arial";
- ctx.fillText("ALEMBIC CONTROL",635,85);
-
- ctx.font="15px Arial";
- ctx.fillText("Target: "+["N","NE","E","SE","S","SW","W","NW"][Math.round(target/45)%8],635,125);
- ctx.fillText("Needle: "+Math.round(needle)+"°",635,160);
- ctx.fillText("Clean pass: +5 sec",635,255);
- ctx.fillText("Wrong pass: Heat",635,285);
- ctx.fillText("Combo: Extra score",635,315);
+5,315);
 
  ctx.fillText("FLASK HEAT",635,195);
  ctx.fillStyle="#555";
