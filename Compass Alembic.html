@@ -1,48 +1,7 @@
 
  
 
-let lastFrame=performance.now(),elapsed=0;
-let levelScore=0;
-
-const cx=425,cy=225;
-
-function setup(){
- const c=configs[level];
-
- timer=c.time;
- heat=0;
- combo=0;
- bestCombo=0;
- completed=0;
- needle=0;
- target=Math.floor(Math.random()*8)*45;
- state="playing";
- elapsed=0;
- startTime=performance.now();
- levelScore=score;
-
- nodes=Array.from({length:c.count},()=>({
-   done:false
- }));
-
- storms=Array.from({length:level+1},(_,i)=>({
-   angle:Math.random()*360,
-   speed:c.speed*(i%2? -1:1),
-   radius:145+i*25
- }));
-
- document.getElementById("summary").style.display="none";
- document.getElementById("controls").style.display="block";
- document.getElementById("message").textContent=
- "Level "+(level+1)+": "+c.name+" - Find the correct direction!";
- updateHUD();
- draw();
-}
-
-function updateHUD(){
- document.getElementById("level").textContent=level+1;
- document.getElementById("score").textContent=score;
- document.getElementById("timer").textContent=Math.ceil(timer);
+ent=Math.ceil(timer);
  document.getElementById("heat").textContent=Math.round(heat)+"%";
  document.getElementById("combo").textContent=combo;
  document.getElementById("elixirs").textContent=completed;
