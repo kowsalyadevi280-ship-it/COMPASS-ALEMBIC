@@ -5,21 +5,3 @@
   
 
 
-
-  e.preventDefault();process();
- }
- if(e.key.toLowerCase()==="r")restart();
-});
-
-canvas.addEventListener("click",e=>{
- if(state!=="playing")return;
- const rect=canvas.getBoundingClientRect();
- const x=(e.clientX-rect.left)*850/rect.width;
- rotate(x<cx?-1:1);
-});
-
-setup();
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
