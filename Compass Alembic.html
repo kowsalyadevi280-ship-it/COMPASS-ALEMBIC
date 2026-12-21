@@ -2,72 +2,7 @@
  
 
 
-   }
-
-   target=Math.floor(Math.random()*8)*45;
-   needle=target;
- }else{
-   combo=0;
-   heat+=configs[level].heat;
-
-   document.getElementById("message").textContent=
-   "Wrong direction! Try again.";
- }
-
- if(heat>=100){
-   heat=100;
-   gameOver("Flask overheated!");
- }
-
- updateHUD();
- draw();
-}
-
-function finishLevel(){
- state="won";
- timeTaken=Math.floor((performance.now()-startTime)/1000);
-
- document.getElementById("summaryTitle").textContent=
- "LEVEL "+(level+1)+" COMPLETED!";
-
- document.getElementById("rLevel").textContent=
- (level+1)+" / 5";
-
- document.getElementById("rScore").textContent=
- score-levelScore;
-
- document.getElementById("rTime").textContent=
- timeTaken+" Seconds";
-
- document.getElementById("rElixirs").textContent=
- completed+" / "+nodes.length;
-
- document.getElementById("rCombo").textContent=
- bestCombo;
-
- document.getElementById("resultMessage").textContent=
- level===4?"🏆 ALL 5 LEVELS COMPLETED!":"✓ Successfully Completed!";
-
- document.getElementById("nextBtn").textContent=
- level===4?"FINISH GAME 🏆":"NEXT LEVEL ➜";
-
- document.getElementById("summary").style.display="block";
- document.getElementById("controls").style.display="none";
- document.getElementById("message").textContent=
- "Level "+(level+1)+" Successfully Completed!";
- draw();
-}
-
-function gameOver(reason){
- state="lost";
- document.getElementById("message").textContent=
- "GAME OVER - "+reason;
- draw();
-}
-
-function nextLevel(){
- if(state!=="won")return;
-
+  
  if(level===4){
    state="finished";
    document.getElementById("summary").style.display="none";
