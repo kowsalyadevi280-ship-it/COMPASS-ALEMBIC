@@ -1,38 +1,7 @@
 
  
 
-ent=Math.ceil(timer);
- document.getElementById("heat").textContent=Math.round(heat)+"%";
- document.getElementById("combo").textContent=combo;
- document.getElementById("elixirs").textContent=completed;
-}
 
-function rotate(d){
- if(state!=="playing")return;
- needle=(needle+d*45+360)%360;
- draw();
-}
-
-function process(){
- if(state!=="playing")return;
-
- let diff=Math.abs(needle-target);
- diff=Math.min(diff,360-diff);
-
- if(diff<=12){
-   completed++;
-   combo++;
-   bestCombo=Math.max(bestCombo,combo);
-   score+=100+combo*25;
-   heat=Math.max(0,heat-15);
-   timer=Math.min(timer+5,configs[level].time+30);
-
-   document.getElementById("message").textContent=
-   "✓ PURE ELIXIR! Combo x"+combo;
-
-   if(completed===nodes.length){
-     finishLevel();
-     return;
    }
 
    target=Math.floor(Math.random()*8)*45;
