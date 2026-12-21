@@ -48,8 +48,7 @@ function hint(){let i=stations.findIndex(s=>s.rot!==s.correct);if(i<0){$("msg").
 function select(){let box=$("levelBtns");box.innerHTML="";for(let i=0;i<10;i++){let b=document.createElement("button");b.textContent=i+1;b.disabled=i>=unlocked;b.onclick=()=>{$("levels").classList.add("hidden");setup(i)};box.appendChild(b)}$("levels").classList.remove("hidden")}
 $("trace").onclick=trace;$("hint").onclick=hint;$("reset").onclick=()=>setup(level);$("select").onclick=select;$("startSelect").onclick=()=>{$("start").classList.add("hidden");select()};$("closeLevels").onclick=()=>$("levels").classList.add("hidden");$("play").onclick=()=>{$("start").classList.add("hidden");setup(0)};$("next").onclick=()=>{if(level<9)setup(level+1)};$("winSelect").onclick=()=>{$("win").classList.add("hidden");select()};$("retry").onclick=()=>setup(level);
 unlocked=Number(localStorage.getItem("needleTidesUnlocked")||1);setup(0);clearInterval(timer);
-</script></body></html>
- 
+</script></body></html> 
 
 
   
