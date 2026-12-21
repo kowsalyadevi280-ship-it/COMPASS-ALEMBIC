@@ -3,52 +3,7 @@
 
 
   
- if(level===4){
-   state="finished";
-   document.getElementById("summary").style.display="none";
-   document.getElementById("message").textContent=
-   "🏆 CONGRATULATIONS! ALL FIVE LEVELS FINISHED! TOTAL SCORE: "+score;
-   draw();
-   return;
- }
 
- level++;
- setup();
-}
-
-function restart(){
- if(state==="finished")level=0;
- setup();
-}
-
-function background(){
- ctx.fillStyle="#17394c";
- ctx.fillRect(0,0,850,480);
-
- ctx.strokeStyle="rgba(180,210,210,.16)";
- ctx.lineWidth=1;
-
- for(let x=20;x<850;x+=40){
-  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,480);ctx.stroke();
- }
- for(let y=20;y<480;y+=40){
-  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(850,y);ctx.stroke();
- }
-
- ctx.fillStyle="#e8d49a";
- ctx.font="bold 15px Arial";
- ctx.fillText("CARTOGRAPHER SEA CHART",20,30);
-
- ctx.fillStyle="#8bbbc8";
- ctx.font="13px Arial";
- ctx.fillText(configs[level].name,20,55);
-}
-
-function compass(){
- ctx.save();
- ctx.translate(cx,cy);
-
- ctx.beginPath();
  ctx.arc(0,0,115,0,Math.PI*2);
  ctx.fillStyle="#26394c";
  ctx.fill();
