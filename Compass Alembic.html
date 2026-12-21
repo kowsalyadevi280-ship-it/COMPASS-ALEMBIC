@@ -5,73 +5,7 @@
   
 
 
-5,315);
 
- ctx.fillText("FLASK HEAT",635,195);
- ctx.fillStyle="#555";
- ctx.fillRect(635,210,160,15);
- ctx.fillStyle=heat>70?"#f04b4b":"#e9bd4d";
- ctx.fillRect(635,210,160*heat/100,15);
-}
-
-function draw(){
- background();
- drawStorms();
- compass();
- drawNodes();
- sideInfo();
-
- if(state==="lost"||state==="finished"){
-  ctx.fillStyle="rgba(0,0,0,.75)";
-  ctx.fillRect(0,0,850,480);
-  ctx.textAlign="center";
-  ctx.fillStyle=state==="lost"?"#ff7777":"#ffdc75";
-  ctx.font="bold 36px Arial";
-  ctx.fillText(state==="lost"?"GAME OVER":"GAME COMPLETED!",425,220);
-  ctx.fillStyle="white";
-  ctx.font="22px Arial";
-  ctx.fillText("Total Score: "+score,425,270);
- }
-}
-
-function update(dt){
- if(state!=="playing")return;
-
- elapsed+=dt;
-
- if(elapsed>=1){
-  timer--;
-  elapsed=0;
-  if(timer<=0){
-   timer=0;
-   gameOver("Time is over!");
-  }
- }
-
- storms.forEach(s=>{
-  s.angle=(s.angle+s.speed*35*dt+360)%360;
- });
-
- heat=Math.max(0,heat-dt*1.5);
- updateHUD();
-}
-
-function loop(now){
- let dt=Math.min((now-lastFrame)/1000,.05);
- lastFrame=now;
- update(dt);
- draw();
- requestAnimationFrame(loop);
-}
-
-document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
-  e.preventDefault();rotate(-1);
- }
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
-  e.preventDefault();rotate(1);
- }
- if(e.code==="Space"){
   e.preventDefault();process();
  }
  if(e.key.toLowerCase()==="r")restart();
