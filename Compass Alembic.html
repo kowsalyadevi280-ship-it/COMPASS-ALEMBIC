@@ -4,55 +4,7 @@
 
   
 
- ctx.arc(0,0,115,0,Math.PI*2);
- ctx.fillStyle="#26394c";
- ctx.fill();
- ctx.lineWidth=9;
- ctx.strokeStyle="#d7a74c";
- ctx.stroke();
 
- ctx.beginPath();
- ctx.arc(0,0,94,0,Math.PI*2);
- ctx.fillStyle="#d8c99d";
- ctx.fill();
-
- for(let i=0;i<8;i++){
-  let a=i*Math.PI/4;
-  ctx.save();
-  ctx.rotate(a);
-  ctx.fillStyle="#25384b";
-  ctx.font="bold 14px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(["N","NE","E","SE","S","SW","W","NW"][i],0,-75);
-  ctx.restore();
- }
-
- // Green target
- ctx.save();
- ctx.rotate(target*Math.PI/180);
- ctx.strokeStyle="#21a568";
- ctx.lineWidth=8;
- ctx.beginPath();
- ctx.moveTo(0,0);
- ctx.lineTo(0,-83);
- ctx.stroke();
- ctx.restore();
-
- // Red needle
- ctx.save();
- ctx.rotate(needle*Math.PI/180);
- ctx.beginPath();
- ctx.moveTo(0,-82);
- ctx.lineTo(-12,15);
- ctx.lineTo(0,7);
- ctx.lineTo(12,15);
- ctx.closePath();
- ctx.fillStyle="#e74c4c";
- ctx.fill();
-
- ctx.beginPath();
- ctx.moveTo(0,82);
- ctx.lineTo(-12,-15);
  ctx.lineTo(0,-7);
  ctx.lineTo(12,-15);
  ctx.closePath();
